@@ -12,58 +12,56 @@ To write a python program for creating File Transfer using TCP Sockets Links
 ## server
 ```
 import socket
-HOST="0.0.0.0"   
-PORT=5001
-BUFFER_SIZE=4096
-server=socket.socket()
-server.bind((HOST, PORT))
-server.listen(1)
-print("Server listening on port", PORT)
-conn, addr=server.accept()
-print("Connected from", addr)
-filename=conn.recv(BUFFER_SIZE).decode()
-print("Receiving file:", filename)
-with open("received_" + filename, "wb") as file:
-    while True:
-        data=conn.recv(BUFFER_SIZE)
-        if not data:
-            break
-        file.write(data)
-print("File received successfully.")
-conn.close()
-server.close()
+
+port = 60000
+s = socket.socket()
+host = socket.gethostname()
+s.bind((host, port))
+s.listen(5)
+
+while True:
+    conn, addr = s.accept()
+    data = conn.recv(1024)
+    print("Server received", repr(data))
+
+    filename = "mytext.txt"
+    with open(filename, "rb") as f:
+        l = f.read(1024)
+        while l:
+            conn.send(l)
+            print("Sent", repr(l))
+            l = f.read(1024)
+
+    print("Done sending")
+    conn.send("Thank you for connecting".encode())
+    conn.close()
 ```
 
 ## client
 ```
 import socket
-import os
-SERVER_IP="127.0.0.1" 
-PORT=5001
-BUFFER_SIZE=4096
-filename=input("Enter file name to send: ")
-if not os.path.exists(filename):
-    print("File not found!")
-    exit()
-client=socket.socket()
-client.connect((SERVER_IP, PORT))
-client.send(filename.encode())
-with open(filename, "rb") as file:
+
+s = socket.socket()
+host = socket.gethostname()
+port = 60000
+s.connect((host, port))
+s.send("Hello server!".encode())
+
+with open("received_file", "wb") as f:
     while True:
-        data=file.read(BUFFER_SIZE)
+        print("receiving data...")
+        data = s.recv(1024)
+        print("data=%r" % (data,))
         if not data:
             break
-        client.send(data)
-print("File sent successfully.")
-client.close()
+        f.write(data)
+
+print("Successfully got the file")
+s.close()
+print("connection closed")
 ```
 ## OUPUT
-
-## server
-<img width="1714" height="972" alt="image" src="https://github.com/user-attachments/assets/f115a43d-0c6b-4435-9d36-2138ea2e89c6" />
-
-## cilent
-<img width="1722" height="970" alt="image" src="https://github.com/user-attachments/assets/7c139f8c-efb0-42d2-a946-238de3977d9e" />
+<img width="1346" height="300" alt="image" src="https://github.com/user-attachments/assets/1cacd381-799f-4134-b6a9-d5f2a549c665" />
 
 ## RESULT
 Thus, the python program for creating File Transfer using TCP Sockets Links was 
